@@ -2,7 +2,7 @@
 
 <p align="center">
   Spatio-temporal deep learning for continental-scale urban built-up density forecasting,
-  <br>with calibrated per-pixel uncertainty over the Continental United States.
+  <br>with per-pixel MC Dropout uncertainty over the Continental United States.
 </p>
 
 <p align="center">
@@ -20,6 +20,15 @@
   <a href="mailto:rohanbaliwork@gmail.com">rohanbaliwork@gmail.com</a>
   &nbsp;|&nbsp;
   <a href="mailto:rbali@umassd.edu">rbali@umassd.edu</a>
+</p>
+
+<p align="center">
+  <b>Papers:</b>
+  <a href="https://zenodo.org/records/20278403"><i>Channel Count, Not Horizon Length, Drives Architectural Divergence in Multi-Horizon Urban Growth Prediction</i></a>, GeoAI 2026, Ghent (oral)
+  <br>
+  <i>The Channel-Count Confound: A Continental Audit of Multi-horizon Urban Growth Prediction</i>, SpatialDI 2026, Springer LNCS (accepted, to appear)
+  <br>
+  <a href="https://rohanbalixz.github.io/rohan-bali-portfolio/research/channel-count-confound/">Project page</a>
 </p>
 
 ---
@@ -112,14 +121,14 @@ A paired Wilcoxon signed-rank test on per-tile FoM values across all 821 validat
 
 The apparent ConvLSTM catch-up at longer horizons is mostly a channel-count confound, not a representational benefit. When input channel count is held fixed, the CNN advantage shrinks by less than 0.015 FoM across horizons.
 
-### Calibrated uncertainty
+### Uncertainty
 
 <p align="center">
   <img src="results/figures/fig_calibration.png" alt="MC Dropout calibration plot">
   <br><em>Predicted standard deviation σ̂ from 20 MC Dropout forward passes versus mean absolute error, binned into 10 equal-count deciles (about 0.87 M pixels each, 8.69 M in total). Pearson r = 0.9834; Spearman ρ = 1.000.</em>
 </p>
 
-Every higher-uncertainty decile bin has strictly larger mean actual error than the bin below it. The ConvLSTM model is the only one in the benchmark producing calibrated spatial uncertainty.
+Every higher-uncertainty decile bin has strictly larger mean actual error than the bin below it, so the uncertainty ranks errors reliably. It understates their size by 1.4–1.9×, so it is not calibrated for coverage without a post-hoc correction. The ConvLSTM is the only model in the benchmark that produces per-pixel uncertainty.
 
 <a id="repository-contents"></a>
 
@@ -135,7 +144,7 @@ Every higher-uncertainty decile bin has strictly larger mean actual error than t
 | `results/figures/`| Final PDF and PNG figures generated from `results/metrics/`              |
 | `docs/`           | Installation guide and model card                                        |
 
-Local-only directories that are not pushed: `data/`, `geotiff_exports/`, `models/`, `paper/`, `logs/`, `notebooks/`.
+Local-only directories that are not pushed: `data/`, `geotiff_exports/`, `paper/`, `logs/`, `notebooks/`. The trained weights are in `models/` (see [Pre-trained weights](#pre-trained-weights)).
 
 <a id="quick-start"></a>
 
@@ -220,7 +229,7 @@ All experiments predict the 2015 epoch. Forecast horizon is varied by truncating
 | `scripts/compute_pertile_fom.py`      | Per-tile FoM, paired Wilcoxon signed-rank test, bootstrap 95% CIs        |
 | `scripts/gen_pertile_scatter.py`      | Per-tile scatter plot                                                    |
 
-### 7. Calibrated uncertainty
+### 7. Uncertainty
 
 | Script                                  | Produces                                                                 |
 |-----------------------------------------|--------------------------------------------------------------------------|
@@ -407,7 +416,33 @@ The channel-control CNN runs (`scripts/run_cnn_channel_control.py`) did not keep
 
 ## Citation
 
-If you use this code in academic work, please cite:
+If you use this benchmark or code in academic work, please cite the papers:
+
+```bibtex
+@inproceedings{bali_channel_count_2026_geoai,
+  author    = {Bali, Rohan},
+  title     = {Channel Count, Not Horizon Length, Drives Architectural Divergence in Multi-Horizon Urban Growth Prediction},
+  booktitle = {Proceedings of the 1st International Conference on Geospatial Artificial Intelligence (GeoAI 2026)},
+  editor    = {Huang, Haosheng and Van de Weghe, Nico},
+  address   = {Ghent, Belgium},
+  year      = {2026},
+  doi       = {10.5281/zenodo.20278403},
+  note      = {Oral presentation}
+}
+
+@inproceedings{bali_channel_count_2026_spatialdi,
+  author    = {Bali, Rohan},
+  title     = {The Channel-Count Confound: A Continental Audit of Multi-horizon Urban Growth Prediction},
+  booktitle = {Spatial Data and Intelligence: 7th International Conference, SpatialDI 2026},
+  address   = {Changsha, China},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2026},
+  note      = {To appear}
+}
+```
+
+and, for the code itself:
 
 ```bibtex
 @software{bali_mhugp_2026,
@@ -418,7 +453,7 @@ If you use this code in academic work, please cite:
 }
 ```
 
-A peer-reviewed manuscript describing this benchmark is currently in submission; this citation block will be updated once it is published.
+The SpatialDI entry will be updated with pages and DOI once the proceedings are published.
 
 <a id="acknowledgments"></a>
 
